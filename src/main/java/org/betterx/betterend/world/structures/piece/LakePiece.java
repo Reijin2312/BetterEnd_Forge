@@ -2,6 +2,7 @@ package org.betterx.betterend.world.structures.piece;
 
 
 import org.betterx.bclib.util.BlocksHelper;
+import org.betterx.bclib.util.GenerationArea;
 import org.betterx.bclib.util.MHelper;
 import org.betterx.betterend.noise.OpenSimplexNoise;
 import org.betterx.betterend.registry.EndBlocks;
@@ -29,14 +30,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.material.FluidState;
 
-import com.google.common.collect.Maps;
-
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class LakePiece extends BasePiece {
     private static final BlockState ENDSTONE = Blocks.END_STONE.defaultBlockState();
@@ -77,7 +76,7 @@ public class LakePiece extends BasePiece {
         }
         return rimPlants;
     }
-    private final Map<Integer, Byte> heightmap = Maps.newHashMap();
+    private final Map<Integer, Byte> heightmap = new ConcurrentHashMap<>();
     private OpenSimplexNoise noise;
     private BlockPos center;
     private float radius;
@@ -547,12 +546,12 @@ public class LakePiece extends BasePiece {
             return h;
         }
 
-        if (!world.getBiome(pos).is(biomeID)) {
+        if (!GenerationArea.getBiome(world, pos).is(biomeID)) {
             heightmap.put(p, (byte) 0);
             return 0;
         }
 
-        h = world.getHeight(Types.WORLD_SURFACE_WG, pos.getX(), pos.getZ());
+        h = worldgenSurfaceHeight(world, pos.getX(), pos.getZ());
         h = Mth.abs(h - center.getY());
         h = h < 8 ? 1 : 0;
 

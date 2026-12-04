@@ -78,8 +78,20 @@ public class ColoredMaterial {
         return colors.get(color);
     }
 
+    /**
+     * The 16 vanilla dye colors. Mods like Dye Depot append their own constants to {@link DyeColor}, so
+     * {@code DyeColor.values()} must not be used here: those colors have no dye item yet when our blocks are
+     * registered (and may share a map color with a vanilla one, which would replace the vanilla variant).
+     */
+    private static final DyeColor[] VANILLA_COLORS = {
+            DyeColor.WHITE, DyeColor.ORANGE, DyeColor.MAGENTA, DyeColor.LIGHT_BLUE,
+            DyeColor.YELLOW, DyeColor.LIME, DyeColor.PINK, DyeColor.GRAY,
+            DyeColor.LIGHT_GRAY, DyeColor.CYAN, DyeColor.PURPLE, DyeColor.BLUE,
+            DyeColor.BROWN, DyeColor.GREEN, DyeColor.RED, DyeColor.BLACK
+    };
+
     static {
-        for (DyeColor color : DyeColor.values()) {
+        for (DyeColor color : VANILLA_COLORS) {
             int colorRGB = color.getMapColor().col;
             COLORS.put(colorRGB, color.getName());
             DYES.put(colorRGB, DyeItem.byColor(color));

@@ -57,7 +57,6 @@ public class BrimstoneBlock extends BaseBlock.Stone {
             updateChunks((ClientLevel) world, pos);
         }
     }
-
     private void updateChunks(ClientLevel world, BlockPos pos) {
         int y = pos.getY() >> 4;
         int x1 = (pos.getX() - 2) >> 4;
