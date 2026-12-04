@@ -1,6 +1,7 @@
 package org.betterx.betterend.world.features;
 
 import org.betterx.bclib.util.BlocksHelper;
+import org.betterx.bclib.util.GenerationArea;
 import org.betterx.bclib.util.MHelper;
 
 import com.mojang.serialization.Codec;
@@ -30,7 +31,7 @@ public abstract class WallScatterFeature<FC extends ScatterFeatureConfig> extend
         final RandomSource random = featureConfig.random();
         final BlockPos center = featureConfig.origin();
         final WorldGenLevel world = featureConfig.level();
-        final Direction[] dirOrder = DIR.clone();
+        final Direction[] dirs = DIR.clone();
         int maxY = world.getHeight(Heightmap.Types.WORLD_SURFACE, center.getX(), center.getZ());
         int minY = BlocksHelper.upRay(world, new BlockPos(center.getX(), 0, center.getZ()), maxY);
         if (maxY < 10 || maxY < minY) {
@@ -38,19 +39,23 @@ public abstract class WallScatterFeature<FC extends ScatterFeatureConfig> extend
         }
         int py = MHelper.randRange(minY, maxY, random);
 
-        MutableBlockPos mut = new MutableBlockPos();
-        for (int x = -cfg.radius; x <= cfg.radius; x++) {
-            mut.setX(center.getX() + x);
-            for (int y = -cfg.radius; y <= cfg.radius; y++) {
-                mut.setY(py + y);
-                for (int z = -cfg.radius; z <= cfg.radius; z++) {
-                    mut.setZ(center.getZ() + z);
-                    if (random.nextInt(4) == 0 && world.isEmptyBlock(mut)) {
-                        shuffle(random, dirOrder);
-                        for (Direction dir : dirOrder) {
-                            if (canGenerate(cfg, world, random, mut, dir)) {
-                                generate(cfg, world, random, mut, dir);
-                                break;
+        synchronized (this) {
+            MutableBlockPos mut = new MutableBlockPos();
+            for (int x = -cfg.radius; x <= cfg.radius; x++) {
+                mut.setX(center.getX() + x);
+                for (int y = -cfg.radius; y <= cfg.radius; y++) {
+                    mut.setY(py + y);
+                    for (int z = -cfg.radius; z <= cfg.radius; z++) {
+                        mut.setZ(center.getZ() + z);
+                        if (GenerationArea.contains(world, mut, 1)
+                                && random.nextInt(4) == 0
+                                && world.isEmptyBlock(mut)) {
+                            shuffle(random, dirs);
+                            for (Direction dir : dirs) {
+                                if (canGenerate(cfg, world, random, mut, dir)) {
+                                    generate(cfg, world, random, mut, dir);
+                                    break;
+                                }
                             }
                         }
                     }

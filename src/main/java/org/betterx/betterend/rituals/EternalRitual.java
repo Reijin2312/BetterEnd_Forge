@@ -10,6 +10,7 @@ import org.betterx.betterend.blocks.RunedFlavolite;
 import org.betterx.betterend.blocks.basis.PedestalBlock;
 import org.betterx.betterend.blocks.entities.EternalPedestalEntity;
 import org.betterx.betterend.network.RitualUpdate;
+import org.betterx.betterend.portal.EternalPortalLinks;
 import org.betterx.betterend.portal.PortalBuilder;
 import org.betterx.betterend.registry.EndBlocks;
 import org.betterx.betterend.registry.EndPortals;
@@ -21,8 +22,10 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -215,20 +218,19 @@ public class EternalRitual {
                         world.setBlockAndUpdate(checkPos, state);
                     }
                 }
-                if (pedestal.hasRitual()) {
-                    if (fallback == null) fallback = pedestal.getRitual();
-                    pedestal.getRitual().active = active;
-                    pedestal.getRitual().willActivate = willActivate;
-                } else {
-                    if (fallback == null) {
-                        fallback = new EternalRitual(world);
-                        fallback.center = center;
-                        fallback.axis = axis;
-                        fallback.willActivate = willActivate;
-                        fallback.active = active;
-                    }
-                    pedestal.linkRitual(fallback);
+                // Block entities deserialize their ritual independently. After a chunk reload that leaves six
+                // equal, but distinct, EternalRitual instances. Merely copying the two flags is insufficient:
+                // the scheduled pedestal can then run an instance without the pending activation data and the
+                // ritual never finishes. Always converge every pedestal on one canonical instance.
+                if (fallback == null) {
+                    fallback = pedestal.hasRitual() ? pedestal.getRitual() : new EternalRitual(world);
                 }
+                fallback.world = world;
+                fallback.center = center;
+                fallback.axis = axis;
+                fallback.active = active;
+                fallback.willActivate = willActivate;
+                pedestal.linkRitual(fallback);
             }
         }
     }
@@ -311,6 +313,7 @@ public class EternalRitual {
             willActivate = false;
             active = true;
             clearPendingActivation();
+            registerLinks();
             updateActiveStateOnPedestals();
         } catch (Exception ex) {
             BetterEnd.LOGGER.error("Create End portals error.", ex);
@@ -357,11 +360,13 @@ public class EternalRitual {
             PortalBuilder builder = new PortalBuilder(world, targetLevel);
             final WorldBorder worldBorder = targetLevel.getWorldBorder();
             final Optional<BlockUtil.FoundRectangle> foundRectangle = builder.findPortalAround(
-                    this.center,
+                    startPosition,
                     worldBorder
             );
 
-            if (!foundRectangle.isPresent()) {
+            if (foundRectangle.isPresent()) {
+                this.exit = builder.getPortalCenter(foundRectangle.get());
+            } else {
                 Optional<BlockPos> centerPos;
                 centerPos = builder.createPortal(
                         startPosition,
@@ -463,8 +468,18 @@ public class EternalRitual {
 
     public void disablePortal(int state) {
         if (!active || isInvalid()) return;
-        if (!world.isClientSide())
-            removePortal(getTargetWorld(state), exit);
+        if (!world.isClientSide()) {
+            Level targetWorld = getTargetWorld(state);
+            if (world instanceof ServerLevel sourceLevel) {
+                EternalPortalLinks.unlink(
+                        sourceLevel,
+                        center,
+                        targetWorld instanceof ServerLevel targetLevel ? targetLevel : null,
+                        exit
+                );
+            }
+            removePortal(targetWorld, exit);
+        }
         removePortal(world, center);
     }
 
@@ -495,6 +510,17 @@ public class EternalRitual {
         });
         this.active = false;
         updateActiveStateOnPedestals();
+    }
+
+    @Nullable
+    public EternalPortalLinks.Link registerLinks() {
+        if (!active || center == null || exit == null || targetWorldId == null) return null;
+        if (!(world instanceof ServerLevel sourceLevel)) return null;
+        ServerLevel targetLevel = sourceLevel.getServer()
+                                             .getLevel(ResourceKey.create(Registries.DIMENSION, targetWorldId));
+        if (targetLevel == null || targetLevel == sourceLevel) return null;
+        EternalPortalLinks.link(sourceLevel, center, targetLevel, exit);
+        return new EternalPortalLinks.Link(targetLevel.dimension(), exit);
     }
 
     private Level getTargetWorld(int state) {

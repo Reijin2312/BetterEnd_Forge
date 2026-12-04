@@ -5,6 +5,7 @@ import org.betterx.bclib.api.v3.levelgen.features.BCLFeature;
 import org.betterx.bclib.api.v3.levelgen.features.FeatureConfigAPI;
 import org.betterx.bclib.config.EntryConfig;
 import org.betterx.bclib.config.IdConfig;
+import org.betterx.bclib.config.IgnoredConfigEntries;
 import org.betterx.bclib.config.PathConfig;
 import org.betterx.betterend.BetterEnd;
 
@@ -14,14 +15,18 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 
 public class Configs {
+    static {
+        IgnoredConfigEntries.removeRootSwitches(BetterEnd.MOD_ID, "blocks");
+        IgnoredConfigEntries.warnIfDisabled(BetterEnd.MOD_ID, "items");
+        IgnoredConfigEntries.warnIfDisabled(BetterEnd.MOD_ID, "recipes", "recipes in this file");
+    }
+
     public static final PathConfig ENTITY_CONFIG = new PathConfig(BetterEnd.MOD_ID, "entities");
     public static final PathConfig BLOCK_CONFIG = new PathConfig(BetterEnd.MOD_ID, "blocks");
-    public static final PathConfig ITEM_CONFIG = new PathConfig(BetterEnd.MOD_ID, "items");
     public static final IdConfig BIOME_CONFIG = new EntryConfig(BetterEnd.MOD_ID, "biomes");
     public static final PathConfig GENERATOR_CONFIG = new PathConfig(BetterEnd.MOD_ID, "generator", false);
     public static final PathConfig STRUCTURE_CONFIG = new PathConfig(BetterEnd.MOD_ID, "structures");
     public static final PathConfig FEATURE_CONFIG = new PathConfig(BetterEnd.MOD_ID, "features");
-    public static final PathConfig RECIPE_CONFIG = new PathConfig(BetterEnd.MOD_ID, "recipes");
     public static final PathConfig ENCHANTMENT_CONFIG = new PathConfig(BetterEnd.MOD_ID, "enchantments");
 
     public static final PathConfig CLENT_CONFIG = new PathConfig(BetterEnd.MOD_ID, "client", false);
@@ -30,11 +35,9 @@ public class Configs {
         ENTITY_CONFIG.saveChanges();
         BLOCK_CONFIG.saveChanges();
         BIOME_CONFIG.saveChanges();
-        ITEM_CONFIG.saveChanges();
         GENERATOR_CONFIG.saveChanges();
         STRUCTURE_CONFIG.saveChanges();
         FEATURE_CONFIG.saveChanges();
-        RECIPE_CONFIG.saveChanges();
         ENCHANTMENT_CONFIG.saveChanges();
 
         if (BCLib.isClient()) {

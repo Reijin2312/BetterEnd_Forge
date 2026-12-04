@@ -114,9 +114,10 @@ public class EndBiomes {
         Configs.BIOME_CONFIG.getBoolean(biomeKey.location(), "enabled", true);
     }
 
-    private static void onWorldLoad(ServerLevel level, long seed, Registry<Biome> registry) {
+    private static synchronized void onWorldLoad(ServerLevel level, long seed, Registry<Biome> registry) {
+        boolean newPicker = false;
         if (CAVE_BIOMES == null || CAVE_BIOMES.biomeRegistry != registry) {
-            CAVE_BIOMES = new BiomePicker(registry);
+            BiomePicker picker = new BiomePicker(registry);
             registry.stream()
                     .filter(biome -> registry.getResourceKey(biome).isPresent())
                     .map(biome -> registry.getHolderOrThrow(registry.getResourceKey(biome).get()))
@@ -125,13 +126,14 @@ public class EndBiomes {
                     .map(BiomeAPI::getBiome)
                     .filter(bcl -> !BCLBiomeRegistry.isEmptyBiome(bcl))
                     .filter(BCLBiome::isPickable)
-                    .forEach(CAVE_BIOMES::addBiome);
+                    .forEach(picker::addBiome);
 
-            CAVE_BIOMES.rebuild();
-            caveBiomeMap = null;
+            picker.rebuild();
+            CAVE_BIOMES = picker;
+            newPicker = true;
         }
 
-        if (caveBiomeMap == null || lastSeed != seed) {
+        if (newPicker || caveBiomeMap == null || lastSeed != seed) {
             caveBiomeMap = new HexBiomeMap(seed, GeneratorOptions.getBiomeSizeCaves(), CAVE_BIOMES);
             lastSeed = seed;
         }
@@ -155,11 +157,12 @@ public class EndBiomes {
      * @param parent - {@link ResourceLocation} parent id
      */
     public static void addSubBiomeIntegration(EndBiome biome, ResourceLocation parent) {
-        if (Configs.BIOME_CONFIG.getBoolean(biome.getID(), "enabled", true)) {
-            BCLBiome parentBiome = BiomeAPI.getBiome(parent);
-            if (!BCLBiomeRegistry.isEmptyBiome(parentBiome) && biome.getParentBiome().getID().equals(biome.getID())) {
-                parentBiome.addSubBiome(biome);
-            }
+        if (!biome.isPickable()) {
+            return;
+        }
+        BCLBiome parentBiome = BiomeAPI.getBiome(parent);
+        if (!BCLBiomeRegistry.isEmptyBiome(parentBiome) && biome.getParentBiome().getID().equals(biome.getID())) {
+            parentBiome.addSubBiome(biome);
         }
     }
 
