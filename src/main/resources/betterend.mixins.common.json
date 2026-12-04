@@ -14,6 +14,7 @@
     "CraftingMenuMixin",
     "EndCityFeatureMixin",
     "EndDragonFightMixin",
+    "EndIslandDensityFunctionMixin",
     "EnderManMixin",
     "EndPodiumFeatureMixin",
     "EndSpikeMixin",
@@ -33,7 +34,6 @@
     "SlimeMixin",
     "SpikeFeatureMixin",
     "StructureMixin",
-    "WorldGenRegionMixin",
     "portal.EntityMixin"
   ],
   "injectors": {
