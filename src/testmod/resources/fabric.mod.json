@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "betterend_testmod",
+  "version": "1.0.0",
+  "name": "BetterEnd 1.20.1 regression tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["org.betterx.betterend.gametest.BetterEndGameTests",
+      "org.betterx.betterend.gametest.BetterEndSurvivalGameTests",
+      "org.betterx.betterend.gametest.BetterEndContentGameTests"]
+  },
+  "depends": {
+    "fabricloader": "*",
+    "fabric-gametest-api-v1": "*",
+    "betterend": "*"
+  }
+}

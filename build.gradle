@@ -80,6 +80,28 @@ sourceSets {
             ]
         }
     }
+    testmod {
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += output + main.runtimeClasspath
+    }
+}
+
+loom {
+    runs {
+        gametest {
+            server()
+            name "GameTest"
+            runDir "build/gametest"
+            vmArg "-Dfabric-api.gametest"
+            vmArg "-Dfabric-api.gametest.report-file=${file("build/gametest/report.xml")}"
+            source sourceSets.testmod
+            ideConfigGenerated true
+        }
+    }
+    mods {
+        betterend { sourceSet sourceSets.main }
+        betterend_testmod { sourceSet sourceSets.testmod }
+    }
 }
 
 dependencies {
@@ -88,6 +110,7 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api-deprecated:${project.fabric_version}"
+    testmodImplementation sourceSets.main.output
 
     modApi "vazkii.patchouli:Patchouli:${project.patchouli_version}"
     println "Using local BCLib: ${local_bclib}"
@@ -116,7 +139,9 @@ processResources {
     println "Version: ${project.version}"
     inputs.property "version", project.version
     filesMatching("fabric.mod.json") {
-        expand "version": project.version
+        expand([version: project.version]) { details ->
+            details.escapeBackslash.set(true)
+        }
     }
 }
 
