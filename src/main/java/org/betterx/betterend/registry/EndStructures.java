@@ -20,6 +20,8 @@ import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.heightproviders.ConstantHeight;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 
 public class EndStructures {
@@ -78,6 +80,11 @@ public class EndStructures {
             .randomPlacement(6, 2)
             .build();
 
+    public static final BCLStructure<CrashedShipStructure> CRASHED_SHIP = BCLStructureBuilder
+            .start(BetterEnd.makeID("crashed_ship"), CrashedShipStructure::new)
+            .placement(new RandomSpreadStructurePlacement(24, 12, RandomSpreadType.LINEAR, 188162870))
+            .build();
+
     public static final BCLStructure<JigsawStructure> END_VILLAGE = BCLStructureBuilder
             .jigsaw(BetterEnd.makeID("end_village"))
             .startPool(VillagePools.START)
@@ -103,6 +110,7 @@ public class EndStructures {
         registerStructureToggle(GIANT_ICE_STAR);
         registerStructureToggle(END_BRIDGE);
         registerStructureToggle(END_VILLAGE);
+        registerStructureToggle(CRASHED_SHIP);
     }
 
     private static void registerStructureToggle(BCLStructure<?> structure) {

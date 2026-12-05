@@ -1419,7 +1419,6 @@ public class EndFeatures {
             BiomeAPI.addBiomeFeature(biome, FLAVOLITE_LAYER);
             BiomeAPI.addBiomeFeature(biome, THALLASIUM_ORE);
             BiomeAPI.addBiomeFeature(biome, ENDER_ORE);
-            BiomeAPI.addBiomeFeature(biome, CRASHED_SHIP);
 
             BCLBiome bclbiome = BiomeAPI.getBiome(id);
             if (!BCLBiomeRegistry.isEmptyBiome(bclbiome)) {
@@ -1504,7 +1503,6 @@ public class EndFeatures {
     ) {
         builder.feature(THALLASIUM_ORE);
         builder.feature(ENDER_ORE);
-        builder.feature(CRASHED_SHIP);
 
         BCLFeature<BuildingListFeature, BuildingListFeatureConfig> feature = getBiomeStructures(biomeID);
         if (feature != null) {
