@@ -42,7 +42,7 @@ import net.minecraft.world.level.block.Blocks;
 
 import java.util.EnumSet;
 
-public class EndSlimeEntity extends Slime implements ISlime {
+public class EndSlimeEntity extends Slime {
     private static final EntityDataAccessor<Byte> VARIANT = SynchedEntityData.defineId(
             EndSlimeEntity.class,
             EntityDataSerializers.BYTE
@@ -134,7 +134,7 @@ public class EndSlimeEntity extends Slime implements ISlime {
         int i = this.getSize();
         // L2Hostility Split Suppressor compatibility:
         // that mod marks slimes with "SuppressSplit" to prevent child spawn on death.
-        if (!this.level().isClientSide && i > 1 && this.isDeadOrDying() && !this.getTags().contains("SuppressSplit")) {
+        if (!this.level().isClientSide && i > 1 && reason == RemovalReason.KILLED && !this.isRemoved() && this.isDeadOrDying() && !this.getTags().contains("SuppressSplit")) {
             Component text = this.getCustomName();
             boolean bl = this.isNoAi();
             float f = (float) i / 4.0F;
@@ -168,16 +168,6 @@ public class EndSlimeEntity extends Slime implements ISlime {
         }
 
         ((ISlime) this).entityRemove(reason);
-    }
-
-    @Override
-    public void be_setSlimeSize(int size, boolean heal) {
-        this.setSize(size, heal);
-    }
-
-    @Override
-    public void entityRemove(RemovalReason removalReason) {
-        super.remove(removalReason);
     }
 
     @Override

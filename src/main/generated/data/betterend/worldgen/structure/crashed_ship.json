@@ -1,0 +1,6 @@
+{
+  "type": "betterend:crashed_ship",
+  "biomes": "#betterend:has_structure/crashed_ship",
+  "spawn_overrides": {},
+  "step": "surface_structures"
+}
