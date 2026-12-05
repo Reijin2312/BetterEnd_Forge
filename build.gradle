@@ -69,6 +69,14 @@ repositories {
     flatDir { dirs 'libs' }
 }
 
+sourceSets {
+    gametest {
+        java.srcDir 'src/gametest/java'
+        compileClasspath += main.output + main.compileClasspath
+        runtimeClasspath += output + main.runtimeClasspath
+    }
+}
+
 minecraft {
     mappings channel: "official", version: project.minecraft_version
     accessTransformer = file("src/main/resources/META-INF/accesstransformer.cfg")
@@ -82,6 +90,18 @@ minecraft {
             workingDirectory project.file("run")
             property "forge.logging.markers", "REGISTRIES"
             property "forge.logging.console.level", "debug"
+        }
+        gameTestServer {
+            workingDirectory project.file("build/gametest")
+            property "forge.logging.markers", "REGISTRIES"
+            property "forge.logging.console.level", "info"
+            property "forge.enabledGameTestNamespaces", project.mod_id
+            mods {
+                betterend {
+                    source sourceSets.main
+                    source sourceSets.gametest
+                }
+            }
         }
         data {
             workingDirectory project.file("run")
