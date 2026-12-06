@@ -1,5 +1,13 @@
 package org.betterx.betterend.gametest;
 
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.world.item.TieredItem;
+import net.minecraft.tags.TagKey;
+import org.betterx.bclib.config.Configs;
+import org.betterx.bclib.config.WoodenContent;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BlockItem;
 import org.betterx.betterend.blocks.HydrothermalVentBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.betterx.betterend.registry.EndItems;
@@ -27,6 +35,63 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public final class BetterEndGameTests implements FabricGameTest {
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void farmersDelightCabinetsAndKnivesLoadInGame(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var cabinetId = ResourceLocation.tryParse("betterend:dragon_tree_cabinet");
+        var knifeId = ResourceLocation.tryParse("betterend:thallasium_knife");
+        boolean installed = FabricLoader.getInstance().isModLoaded("farmersdelight");
+        var cabinet = BuiltInRegistries.BLOCK.getOptional(cabinetId);
+        var knife = BuiltInRegistries.ITEM.getOptional(knifeId);
+        helper.assertTrue(cabinet.isPresent() == installed && knife.isPresent() == installed,
+                "Farmer's Delight entries must follow the installed mod");
+        for (var itemId : java.util.List.of(cabinetId, knifeId)) {
+            var recipeId = itemId.withPath("compat/farmersdelight/" + itemId.getPath());
+            helper.assertTrue(level.getServer().getRecipeManager().byKey(recipeId).isPresent() == installed,
+                    "Wrong availability of " + recipeId);
+        }
+        if (installed) {
+            var pos = new BlockPos(1, 1, 1);
+            helper.setBlock(pos, cabinet.orElseThrow());
+            helper.assertTrue(level.getBlockState(helper.absolutePos(pos)).is(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE),
+                    "The Farmer's Delight cabinet must be mineable with an axe");
+            var blockEntity = level.getBlockEntity(helper.absolutePos(pos));
+            helper.assertTrue(blockEntity instanceof Container && blockEntity.getType().isValid(level.getBlockState(helper.absolutePos(pos))),
+                    "The Farmer's Delight cabinet block entity must support the new block");
+            var storage = (Container) blockEntity;
+            storage.setItem(0, new ItemStack(net.minecraft.world.item.Items.STICK, 3));
+            helper.assertTrue(storage.getItem(0).getCount() == 3, "Cabinet must store its inventory");
+            var stack = new ItemStack(knife.orElseThrow());
+            var knives = TagKey.create(Registries.ITEM, ResourceLocation.tryParse("c:tools/knives"));
+            helper.assertTrue(stack.is(knives) && stack.isDamageableItem(), "The knife must support durability and cutting recipes");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void vanillaBackportSpearsAreOptional(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var id = ResourceLocation.tryParse("betterend:thallasium_spear");
+        boolean installed = FabricLoader.getInstance().isModLoaded("vanillabackport");
+        var spear = BuiltInRegistries.ITEM.getOptional(id);
+        var recipeId = ResourceLocation.tryParse("betterend:compat/vanillabackport/thallasium_spear");
+        var recipe = level.getRecipeManager().byKey(recipeId);
+        helper.assertTrue(spear.isPresent() == installed, "Spear must be registered only with Vanilla Backport");
+        helper.assertTrue(recipe.isPresent() == installed, "Spear recipe must load only with Vanilla Backport");
+        if (installed) {
+            var stack = new ItemStack(spear.orElseThrow());
+            var spearTag = TagKey.create(Registries.ITEM, ResourceLocation.tryParse("minecraft:spears"));
+            helper.assertTrue(stack.is(spearTag) && stack.getItem() instanceof TieredItem,
+                    "The new item must be a tiered spear");
+            var stockSpear = BuiltInRegistries.ITEM.getOptional(ResourceLocation.tryParse("minecraft:iron_spear"));
+            helper.assertTrue(stockSpear.isPresent() && stack.getUseAnimation() == new ItemStack(stockSpear.orElseThrow()).getUseAnimation(),
+                    "The new item must use the same charging animation as Vanilla Backport's iron spear");
+            var result = recipe.orElseThrow().getResultItem(level.registryAccess());
+            helper.assertTrue(result.is(stack.getItem()), "The recipe must produce the new spear");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
     public void lanternDefaultsToDry(GameTestHelper helper) {
         BlockState state = EndBlocks.END_STONE_LANTERN.defaultBlockState();
         helper.assertTrue(state.hasProperty(EndLanternBlock.WATERLOGGED), "End lantern has no waterlogged property");
@@ -42,6 +107,26 @@ public final class BetterEndGameTests implements FabricGameTest {
         helper.assertTrue(EndPortals.getWorld(helper.getLevel().getServer(), Integer.MAX_VALUE)
                         == helper.getLevel().getServer().overworld(),
                 "Large portal id has no safe world fallback");
+        helper.succeed();
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE)
+    public void woodenContentConfigurationAppliesToLoadedRecipes(GameTestHelper helper) {
+        var config = Configs.MAIN_CONFIG;
+        var recipes = helper.getLevel().getServer().getRecipeManager();
+        var checks = java.util.Map.of(
+                "dragon_tree_chair", config.woodenFurniture(),
+                "dragon_tree_chest", config.woodenUtilityBlocks(),
+                "dragon_tree_planks", true
+        );
+        checks.forEach((name, enabled) -> {
+            var id = ResourceLocation.tryParse("betterend:" + name);
+            var item = BuiltInRegistries.ITEM.getOptional(id).orElseThrow();
+            helper.assertTrue(item instanceof BlockItem, "Saved block item was unregistered: " + id);
+            helper.assertTrue(WoodenContent.visibleInCreative(item) == enabled, "Wrong creative visibility: " + id);
+            helper.assertTrue(recipes.byKey(id).isPresent() == enabled,
+                    "Wrong availability in the live recipe manager: " + id);
+        });
         helper.succeed();
     }
 
@@ -202,12 +287,16 @@ public final class BetterEndGameTests implements FabricGameTest {
         var recipeIds = recipes.listMatchingResources(server.getResourceManager()).keySet().stream()
                 .filter(id -> id.getNamespace().equals("betterend"))
                 .map(recipes::fileToId)
+                .filter(id -> FabricLoader.getInstance().isModLoaded("farmersdelight") || !id.getPath().startsWith("compat/farmersdelight/"))
+                .filter(id -> FabricLoader.getInstance().isModLoaded("vanillabackport") || !id.getPath().startsWith("compat/vanillabackport/"))
+                .filter(WoodenContent::generatedRecipeEnabled)
                 .sorted()
                 .toList();
         var lootTables = net.minecraft.resources.FileToIdConverter.json("loot_tables");
         var lootIds = lootTables.listMatchingResources(server.getResourceManager()).keySet().stream()
                 .filter(id -> id.getNamespace().equals("betterend"))
                 .map(lootTables::fileToId)
+                .filter(id -> FabricLoader.getInstance().isModLoaded("farmersdelight") || !id.getPath().endsWith("_cabinet"))
                 .sorted()
                 .toList();
         if (recipeIds.isEmpty() || lootIds.isEmpty()) {

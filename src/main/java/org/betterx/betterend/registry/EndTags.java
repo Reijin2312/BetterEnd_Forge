@@ -51,6 +51,8 @@ public class EndTags {
     );
 
     public static void register() {
+        TagManager.BLOCKS.addOptionalOtherTags(BlockTags.MINEABLE_WITH_AXE,
+                TagManager.BLOCKS.makeTag(BetterEnd.MOD_ID, "farmers_delight_cabinets"));
         addEndGround(EndBlocks.THALLASIUM.ore);
         addEndGround(EndBlocks.ENDSTONE_DUST);
         addEndGround(EndBlocks.AMBER_ORE);

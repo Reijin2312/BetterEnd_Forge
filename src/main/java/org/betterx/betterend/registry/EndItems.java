@@ -1,5 +1,8 @@
 package org.betterx.betterend.registry;
 
+import org.betterx.betterend.integration.FarmersDelightCompat;
+import org.betterx.betterend.integration.VanillaBackportSpears;
+import net.fabricmc.loader.api.FabricLoader;
 import org.betterx.bclib.BCLib;
 import org.betterx.bclib.items.BaseArmorItem;
 import org.betterx.bclib.items.ModelProviderItem;
@@ -362,4 +365,16 @@ public class EndItems {
         }
     }
 
+
+    static {
+        if (FabricLoader.getInstance().isModLoaded("vanillabackport")) {
+            VanillaBackportSpears.register();
+        }
+    }
+
+    static {
+        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("farmersdelight")) {
+            FarmersDelightCompat.registerKnives();
+        }
+    }
 }

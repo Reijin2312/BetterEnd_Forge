@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry;
 public class BetterEndClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        BackportSpearModels.register();
         EndBlockEntityRenders.register();
         EndScreens.register();
         EndParticleFactories.register();

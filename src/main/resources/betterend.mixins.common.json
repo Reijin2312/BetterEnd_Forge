@@ -5,6 +5,7 @@
   "plugin": "org.betterx.betterend.mixin.MixinPlugin",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "FarmersDelightCabinetTypeMixin",
     "CarvedPumpkinBlockMixin",
     "BlockBehaviourMixin",
     "BlockLionfishWorldGenMixin",
