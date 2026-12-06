@@ -1,0 +1,25 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
+      "recipe": {
+        "type": "bclib:smithing",
+        "anvilLevel": 5,
+        "damage": 6,
+        "input": {
+          "item": "betterend:aeternium_ingot"
+        },
+        "result": {
+          "item": "betterend:aeternium_spear_tip"
+        },
+        "toolLevel": 3
+      }
+    }
+  ]
+}

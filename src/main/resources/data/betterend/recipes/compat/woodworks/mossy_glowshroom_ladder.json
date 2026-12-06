@@ -1,0 +1,21 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "woodworks"
+        }
+      ],
+      "recipe": {
+        "type": "woodworks:sawmill",
+        "ingredient": {
+          "item": "betterend:mossy_glowshroom_planks"
+        },
+        "result": "betterend:mossy_glowshroom_ladder",
+        "count": 1
+      }
+    }
+  ]
+}

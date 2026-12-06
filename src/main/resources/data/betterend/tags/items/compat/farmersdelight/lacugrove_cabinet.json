@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "betterend:lacugrove_cabinet",
+      "required": false
+    }
+  ]
+}

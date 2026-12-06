@@ -1,0 +1,21 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "woodworks"
+        }
+      ],
+      "recipe": {
+        "type": "woodworks:sawmill",
+        "ingredient": {
+          "item": "betterend:tenanea_planks"
+        },
+        "result": "betterend:tenanea_ladder",
+        "count": 1
+      }
+    }
+  ]
+}

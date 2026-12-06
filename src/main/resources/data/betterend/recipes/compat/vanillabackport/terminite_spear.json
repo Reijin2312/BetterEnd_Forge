@@ -1,0 +1,28 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:smithing_transform",
+        "addition": {
+          "item": "minecraft:stick"
+        },
+        "base": {
+          "item": "betterend:terminite_spear_tip"
+        },
+        "result": {
+          "item": "betterend:terminite_spear"
+        },
+        "template": {
+          "item": "betterend:handle_attachment_smithing_template"
+        }
+      }
+    }
+  ]
+}

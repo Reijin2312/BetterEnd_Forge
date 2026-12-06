@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_16",
   "refmap": "betterend.refmap.json",
   "client": [
+    "BackportSpearItemRendererMixin",
     "AbstractSoundInstanceAccessor",
     "ArmorStandRendererMixin",
     "BiomeColorsMixin",

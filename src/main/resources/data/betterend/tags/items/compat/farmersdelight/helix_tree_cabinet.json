@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "betterend:helix_tree_cabinet",
+      "required": false
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 package org.betterx.betterend.registry;
 
+import org.betterx.betterend.integration.FarmersDelightCompat;
+import org.betterx.betterend.integration.VanillaBackportSpears;
+import net.minecraftforge.fml.ModList;
 import org.betterx.bclib.BCLib;
 import org.betterx.bclib.items.BaseArmorItem;
 import org.betterx.bclib.items.ModelProviderItem;
@@ -366,4 +369,16 @@ public class EndItems {
         // triggers class loading of static fields
     }
 
+
+    static {
+        if (ModList.get().isLoaded("vanillabackport")) {
+            VanillaBackportSpears.register();
+        }
+    }
+
+    static {
+        if (net.minecraftforge.fml.ModList.get().isLoaded("farmersdelight")) {
+            FarmersDelightCompat.registerKnives();
+        }
+    }
 }

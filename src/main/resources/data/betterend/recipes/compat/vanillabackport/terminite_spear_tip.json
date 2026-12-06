@@ -1,0 +1,26 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
+      "recipe": {
+        "type": "bclib:smithing",
+        "anvilLevel": 3,
+        "damage": 3,
+        "input": {
+          "item": "betterend:terminite_ingot"
+        },
+        "inputCount": 2,
+        "result": {
+          "item": "betterend:terminite_spear_tip"
+        },
+        "toolLevel": 3
+      }
+    }
+  ]
+}

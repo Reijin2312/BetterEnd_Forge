@@ -1,0 +1,21 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "woodworks"
+        }
+      ],
+      "recipe": {
+        "type": "woodworks:sawmill",
+        "ingredient": {
+          "item": "betterend:lucernia_planks"
+        },
+        "result": "betterend:lucernia_ladder",
+        "count": 1
+      }
+    }
+  ]
+}

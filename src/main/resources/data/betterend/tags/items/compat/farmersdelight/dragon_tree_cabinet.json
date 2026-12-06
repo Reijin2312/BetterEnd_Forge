@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "betterend:dragon_tree_cabinet",
+      "required": false
+    }
+  ]
+}

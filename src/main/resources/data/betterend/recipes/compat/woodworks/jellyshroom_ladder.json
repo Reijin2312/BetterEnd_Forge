@@ -1,0 +1,21 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "woodworks"
+        }
+      ],
+      "recipe": {
+        "type": "woodworks:sawmill",
+        "ingredient": {
+          "item": "betterend:jellyshroom_planks"
+        },
+        "result": "betterend:jellyshroom_ladder",
+        "count": 1
+      }
+    }
+  ]
+}

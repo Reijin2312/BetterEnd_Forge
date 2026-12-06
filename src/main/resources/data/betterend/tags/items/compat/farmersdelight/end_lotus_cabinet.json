@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "betterend:end_lotus_cabinet",
+      "required": false
+    }
+  ]
+}
