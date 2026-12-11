@@ -214,7 +214,7 @@ processResources {
     inputs.property "mod_id", project.mod_id
     inputs.property "mod_name", project.mod_name
     inputs.property "minecraft_version", project.minecraft_version
-    inputs.property "forge_version", project.forge_version
+    inputs.property "forge_minimum_version", project.forge_minimum_version
     inputs.property "bclib_version", project.bclib_version
     inputs.property "patchouli_version", project.patchouli_version
 
@@ -224,7 +224,7 @@ processResources {
                 "mod_name": project.mod_name,
                 "version": project.mod_version,
                 "minecraft_version": project.minecraft_version,
-                "forge_version": project.forge_version,
+                "forge_minimum_version": project.forge_minimum_version,
                 "bclib_version": project.bclib_version,
                 "patchouli_version": project.patchouli_version
         )
