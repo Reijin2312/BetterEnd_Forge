@@ -12,6 +12,7 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.Holder;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -66,11 +67,15 @@ public class JEIAnvilCategory implements IRecipeCategory<AnvilRecipe> {
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, AnvilRecipe recipe, IFocusGroup focuses) {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return;
+        var registries = level.registryAccess();
+
         builder.addSlot(RecipeIngredientRole.INPUT, 5, 5)
                 .addItemStacks(toCountedStacks(recipe.getMainIngredient(), recipe.getInputCount()));
 
         builder.addSlot(RecipeIngredientRole.INPUT, 25, 5)
-                .addItemStacks(getHammerStacks(recipe));
+                .addItemStacks(getHammerStacks(recipe, registries));
 
         int anvilLevel = recipe.getAnvilLevel();
         List<ItemStack> validAnvils = allAnvils.stream().filter(stack -> {
@@ -83,10 +88,8 @@ public class JEIAnvilCategory implements IRecipeCategory<AnvilRecipe> {
 
         builder.addSlot(RecipeIngredientRole.CATALYST, 15, 25).addItemStacks(validAnvils);
 
-        if (Minecraft.getInstance().level != null) {
-            builder.addSlot(RecipeIngredientRole.OUTPUT, 85, 6)
-                    .addItemStack(recipe.getResultItem(Minecraft.getInstance().level.registryAccess()));
-        }
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 85, 6)
+                .addItemStack(recipe.getResultItem(registries));
     }
 
     @Override
@@ -109,8 +112,8 @@ public class JEIAnvilCategory implements IRecipeCategory<AnvilRecipe> {
         return out;
     }
 
-    private static List<ItemStack> getHammerStacks(AnvilRecipe recipe) {
-        return StreamSupport.stream(AnvilRecipe.getAllHammers().spliterator(), false)
+    private static List<ItemStack> getHammerStacks(AnvilRecipe recipe, RegistryAccess registries) {
+        return StreamSupport.stream(AnvilRecipe.getAllHammers(registries).spliterator(), false)
                 .map(Holder::value)
                 .filter(recipe::canUse)
                 .map(ItemStack::new)

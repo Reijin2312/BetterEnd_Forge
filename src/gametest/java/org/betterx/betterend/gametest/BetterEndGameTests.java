@@ -257,6 +257,37 @@ public final class BetterEndGameTests {
     }
 
     @GameTest(template = TEMPLATE, timeoutTicks = 200)
+    public static void tallUmbrellaMossDropsOnce(GameTestHelper helper) {
+        var lower = new BlockPos(1, 2, 1);
+        var upper = lower.above();
+        helper.setBlock(lower.below(), EndBlocks.END_MOSS);
+        var level = helper.getLevel();
+        var player = helper.makeMockSurvivalPlayer();
+        var hoe = new ItemStack(Items.WOODEN_HOE);
+        var area = new net.minecraft.world.phys.AABB(helper.absolutePos(lower)).inflate(2);
+        for (var moss : java.util.List.of(EndBlocks.UMBRELLA_MOSS_TALL, EndBlocks.TWISTED_UMBRELLA_MOSS_TALL)) {
+            for (var broken : java.util.List.of(lower, upper)) {
+                var state = moss.defaultBlockState();
+                helper.setBlock(lower, state.setValue(org.betterx.bclib.blocks.BaseDoublePlantBlock.TOP, false));
+                helper.setBlock(upper, state.setValue(org.betterx.bclib.blocks.BaseDoublePlantBlock.TOP, true));
+                var pos = helper.absolutePos(broken);
+                var brokenState = level.getBlockState(pos);
+                moss.playerWillDestroy(level, pos, brokenState, player);
+                helper.assertTrue(level.removeBlock(pos, false), "Expected to break tall moss");
+                moss.playerDestroy(level, player, pos, brokenState, null, hoe);
+                helper.assertTrue(helper.getBlockState(lower).isAir() && helper.getBlockState(upper).isAir(),
+                        "Breaking either half must remove the whole plant");
+                var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area,
+                        entity -> entity.getItem().is(moss.asItem()));
+                int count = drops.stream().mapToInt(entity -> entity.getItem().getCount()).sum();
+                helper.assertTrue(count == 1, "Expected one tall moss from " + moss + " at " + broken + ", got " + count);
+                drops.forEach(net.minecraft.world.entity.item.ItemEntity::discard);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 200)
     public static void shearingSilkMothHiveHarvestsOnce(GameTestHelper helper) {
         var pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, EndBlocks.SILK_MOTH_HIVE.defaultBlockState()
@@ -345,6 +376,20 @@ public final class BetterEndGameTests {
             throw new AssertionError("Packaged data failed to load. Recipes: " + missingRecipes + ", loot tables: " + missingLoot);
         }
         org.slf4j.LoggerFactory.getLogger(BetterEndGameTests.class).info("Loaded all {} mod recipes and {} loot tables", recipeIds.size(), lootIds.size());
+        helper.succeed();
+    }
+    @GameTest(template = TEMPLATE)
+    public static void boneMealGrowsCharniaUnderwater(GameTestHelper helper) {
+        var center = new BlockPos(4, 2, 4);
+        var level = helper.getLevel();
+        for (var soil : BlockPos.betweenClosed(center.offset(-4, 0, -4), center.offset(4, 0, 4))) {
+            level.setBlock(helper.absolutePos(soil), Blocks.END_STONE.defaultBlockState(), 2);
+            level.setBlock(helper.absolutePos(soil.above()), Blocks.WATER.defaultBlockState(), 2);
+        }
+        var powder = new ItemStack(Items.BONE_MEAL);
+        helper.assertTrue(net.minecraft.world.item.BoneMealItem.growCrop(powder, level, helper.absolutePos(center)),
+                "Submerged End Stone must accept bone meal");
+        helper.assertTrue(powder.isEmpty(), "Bone meal must grow at least one Charnia and be consumed");
         helper.succeed();
     }
 }
