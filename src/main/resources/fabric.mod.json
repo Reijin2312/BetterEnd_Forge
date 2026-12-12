@@ -15,9 +15,9 @@
     "Firel (music)"
   ],
   "contact": {
-    "homepage": "https://modrinth.com/mod/betterend",
-    "issues": "https://github.com/quiqueck/BetterEnd/issues",
-    "sources": "https://github.com/quiqueck/BetterEnd"
+    "homepage": "https://modrinth.com/mod/betterend-forge",
+    "issues": "https://github.com/Reijin2312/BetterEnd_Forge/issues",
+    "sources": "https://github.com/Reijin2312/BetterEnd_Forge"
   },
   "license": "MIT (CC BY-NC-SA 4.0 for some Assets)",
   "icon": "assets/betterend/icon.png",

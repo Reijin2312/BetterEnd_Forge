@@ -222,6 +222,37 @@ public final class BetterEndGameTests implements FabricGameTest {
     }
 
     @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
+    public void tallUmbrellaMossDropsOnce(GameTestHelper helper) {
+        var lower = new BlockPos(1, 2, 1);
+        var upper = lower.above();
+        helper.setBlock(lower.below(), EndBlocks.END_MOSS);
+        var level = helper.getLevel();
+        var player = helper.makeMockSurvivalPlayer();
+        var hoe = new ItemStack(Items.WOODEN_HOE);
+        var area = new net.minecraft.world.phys.AABB(helper.absolutePos(lower)).inflate(2);
+        for (var moss : java.util.List.of(EndBlocks.UMBRELLA_MOSS_TALL, EndBlocks.TWISTED_UMBRELLA_MOSS_TALL)) {
+            for (var broken : java.util.List.of(lower, upper)) {
+                var state = moss.defaultBlockState();
+                helper.setBlock(lower, state.setValue(org.betterx.bclib.blocks.BaseDoublePlantBlock.TOP, false));
+                helper.setBlock(upper, state.setValue(org.betterx.bclib.blocks.BaseDoublePlantBlock.TOP, true));
+                var pos = helper.absolutePos(broken);
+                var brokenState = level.getBlockState(pos);
+                moss.playerWillDestroy(level, pos, brokenState, player);
+                helper.assertTrue(level.removeBlock(pos, false), "Expected to break tall moss");
+                moss.playerDestroy(level, player, pos, brokenState, null, hoe);
+                helper.assertTrue(helper.getBlockState(lower).isAir() && helper.getBlockState(upper).isAir(),
+                        "Breaking either half must remove the whole plant");
+                var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area,
+                        entity -> entity.getItem().is(moss.asItem()));
+                int count = drops.stream().mapToInt(entity -> entity.getItem().getCount()).sum();
+                helper.assertTrue(count == 1, "Expected one tall moss from " + moss + " at " + broken + ", got " + count);
+                drops.forEach(net.minecraft.world.entity.item.ItemEntity::discard);
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = FabricGameTest.EMPTY_STRUCTURE, timeoutTicks = 200)
     public void shearingSilkMothHiveHarvestsOnce(GameTestHelper helper) {
         var pos = new BlockPos(1, 1, 1);
         helper.setBlock(pos, EndBlocks.SILK_MOTH_HIVE.defaultBlockState()
