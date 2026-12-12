@@ -54,6 +54,7 @@ group = project.maven_group
 
 def local_bclib = findProject(':BCLib') != null
 def local_wunderlib = findProject(':WunderLib') != null
+def jeiRegressionServer = providers.gradleProperty("jeiRegressionServer")
 
 repositories {
     maven {
@@ -89,11 +90,28 @@ minecraft {
             workingDirectory project.file("run")
             property "forge.logging.markers", "REGISTRIES"
             property "forge.logging.console.level", "debug"
+            if (jeiRegressionServer.isPresent()) {
+                workingDirectory project.file("build/jei-regression-client")
+                property "betterx.test.jeiAnvil", "true"
+                property "forge.logging.console.level", "info"
+                args "--quickPlayMultiplayer", jeiRegressionServer.get()
+                mods {
+                    betterend {
+                        source sourceSets.main
+                        source sourceSets.gametest
+                    }
+                }
+            }
         }
         server {
             workingDirectory project.file("run")
             property "forge.logging.markers", "REGISTRIES"
             property "forge.logging.console.level", "debug"
+            if (jeiRegressionServer.isPresent()) {
+                workingDirectory project.file("build/jei-regression-server")
+                property "forge.logging.console.level", "info"
+                args "nogui"
+            }
         }
         gameTestServer {
             workingDirectory project.file("build/gametest")
@@ -190,18 +208,19 @@ dependencies {
     compileOnly "com.google.code.findbugs:jsr305:3.0.2"
 
     compileOnly fg.deobf("vazkii.patchouli:Patchouli:${project.patchouli_version}")
-    runtimeOnly fg.deobf("vazkii.patchouli:Patchouli:${project.patchouli_version}")
 
     compileOnly "dev.emi:emi-forge:${emi_version}:api"
 
     compileOnly fg.deobf("mezz.jei:jei-1.20.1-forge:${project.jei_version}")
     runtimeOnly fg.deobf("mezz.jei:jei-1.20.1-forge:${project.jei_version}")
-    runtimeOnly fg.deobf("maven.modrinth:jade:11.13.2+forge")
-    runtimeOnly fg.deobf("maven.modrinth:kiwi:11.9.2+forge")
-
-    runtimeOnly fg.deobf("maven.modrinth:curios:5.14.1+1.20.1")
-    runtimeOnly fg.deobf("maven.modrinth:caelus:3.2.0+1.20.1")
-    runtimeOnly fg.deobf("maven.modrinth:elytra-slot:k6lA080t")
+    if (!jeiRegressionServer.isPresent()) {
+        runtimeOnly fg.deobf("vazkii.patchouli:Patchouli:${project.patchouli_version}")
+        runtimeOnly fg.deobf("maven.modrinth:jade:11.13.2+forge")
+        runtimeOnly fg.deobf("maven.modrinth:kiwi:11.9.2+forge")
+        runtimeOnly fg.deobf("maven.modrinth:curios:5.14.1+1.20.1")
+        runtimeOnly fg.deobf("maven.modrinth:caelus:3.2.0+1.20.1")
+        runtimeOnly fg.deobf("maven.modrinth:elytra-slot:k6lA080t")
+    }
 
     implementation project(path: ":BCLib", configuration: 'dev')
     implementation project(path: ":WunderLib", configuration: 'dev')

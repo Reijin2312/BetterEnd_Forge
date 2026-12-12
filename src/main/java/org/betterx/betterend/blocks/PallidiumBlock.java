@@ -1,6 +1,5 @@
 package org.betterx.betterend.blocks;
 
-import org.betterx.bclib.util.BlocksHelper;
 import org.betterx.betterend.blocks.basis.EndTerrainBlock;
 import org.betterx.betterend.registry.EndBlocks;
 
@@ -14,6 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
@@ -49,21 +49,21 @@ public class PallidiumBlock extends EndTerrainBlock {
             InteractionHand hand,
             BlockHitResult hit
     ) {
-        if (nextLevel == null) {
-            return InteractionResult.PASS;
-        } else if (level.isClientSide) {
+        ItemStack itemStack = player.getItemInHand(hand);
+        if (nextLevel == null || !itemStack.is(Items.BONE_MEAL)) {
             return InteractionResult.PASS;
         }
-
-        ItemStack itemStack = player.getItemInHand(hand);
-        if (itemStack.is(Items.BONE_MEAL)) {
-            BlocksHelper.setWithUpdate(level, pos, nextLevel);
-            if (!player.isCreative()) {
-                itemStack.shrink(1);
-            }
+        if (level.isClientSide) {
             return InteractionResult.SUCCESS;
         }
-        return InteractionResult.PASS;
+        if (!level.setBlockAndUpdate(pos, nextLevel.defaultBlockState())) {
+            return InteractionResult.PASS;
+        }
+        if (!player.isCreative()) {
+            itemStack.shrink(1);
+        }
+        level.levelEvent(LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH, pos, 0);
+        return InteractionResult.sidedSuccess(false);
     }
 
     @Override
