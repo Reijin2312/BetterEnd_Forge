@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import org.betterx.betterend.blocks.HydrothermalVentBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.betterx.betterend.config.FarmersDelightConfig;
 import org.betterx.betterend.registry.EndItems;
 import org.betterx.betterend.registry.EndEntities;
 import net.minecraft.world.phys.Vec3;
@@ -39,7 +40,7 @@ public final class BetterEndGameTests implements FabricGameTest {
         var level = helper.getLevel();
         var cabinetId = ResourceLocation.tryParse("betterend:dragon_tree_cabinet");
         var knifeId = ResourceLocation.tryParse("betterend:thallasium_knife");
-        boolean installed = FabricLoader.getInstance().isModLoaded("farmersdelight");
+        boolean installed = (FarmersDelightConfig.isEnabled() && FabricLoader.getInstance().isModLoaded("farmersdelight"));
         var cabinet = BuiltInRegistries.BLOCK.getOptional(cabinetId);
         var knife = BuiltInRegistries.ITEM.getOptional(knifeId);
         helper.assertTrue(cabinet.isPresent() == installed && knife.isPresent() == installed,
@@ -318,7 +319,7 @@ public final class BetterEndGameTests implements FabricGameTest {
         var recipeIds = recipes.listMatchingResources(server.getResourceManager()).keySet().stream()
                 .filter(id -> id.getNamespace().equals("betterend"))
                 .map(recipes::fileToId)
-                .filter(id -> FabricLoader.getInstance().isModLoaded("farmersdelight") || !id.getPath().startsWith("compat/farmersdelight/"))
+                .filter(id -> (FarmersDelightConfig.isEnabled() && FabricLoader.getInstance().isModLoaded("farmersdelight")) || !id.getPath().startsWith("compat/farmersdelight/"))
                 .filter(id -> FabricLoader.getInstance().isModLoaded("vanillabackport") || !id.getPath().startsWith("compat/vanillabackport/"))
                 .filter(WoodenContent::generatedRecipeEnabled)
                 .sorted()
@@ -327,7 +328,7 @@ public final class BetterEndGameTests implements FabricGameTest {
         var lootIds = lootTables.listMatchingResources(server.getResourceManager()).keySet().stream()
                 .filter(id -> id.getNamespace().equals("betterend"))
                 .map(lootTables::fileToId)
-                .filter(id -> FabricLoader.getInstance().isModLoaded("farmersdelight") || !id.getPath().endsWith("_cabinet"))
+                .filter(id -> (FarmersDelightConfig.isEnabled() && FabricLoader.getInstance().isModLoaded("farmersdelight")) || !id.getPath().endsWith("_cabinet"))
                 .sorted()
                 .toList();
         if (recipeIds.isEmpty() || lootIds.isEmpty()) {

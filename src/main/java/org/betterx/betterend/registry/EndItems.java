@@ -1,5 +1,6 @@
 package org.betterx.betterend.registry;
 
+import org.betterx.betterend.config.FarmersDelightConfig;
 import org.betterx.betterend.integration.FarmersDelightCompat;
 import org.betterx.betterend.integration.VanillaBackportSpears;
 import net.fabricmc.loader.api.FabricLoader;
@@ -373,7 +374,7 @@ public class EndItems {
     }
 
     static {
-        if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("farmersdelight")) {
+        if (FarmersDelightConfig.isEnabled() && net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("farmersdelight")) {
             FarmersDelightCompat.registerKnives();
         }
     }

@@ -33,7 +33,8 @@ public class AlloyingRecipes {
                         .setSmeltTime(1000)
                         .build();
         BCLRecipeBuilder.alloying(BetterEnd.makeID("terminite_ingot"), EndBlocks.TERMINITE.ingot)
-                        .setInput(Items.IRON_INGOT, EndItems.ENDER_DUST)
+                        .setPrimaryInput(Items.IRON_INGOT)
+                        .setSecondaryInput(EndTags.ENDER_PEARL_DUSTS)
                         .setOutputCount(1)
                         .setExperience(2.5F)
                         .setSmeltTime(450)
@@ -45,7 +46,8 @@ public class AlloyingRecipes {
                         .setSmeltTime(850)
                         .build();
         BCLRecipeBuilder.alloying(BetterEnd.makeID("terminite_ingot_thallasium"), EndBlocks.TERMINITE.ingot)
-                        .setInput(EndBlocks.THALLASIUM.ingot, EndItems.ENDER_DUST)
+                        .setPrimaryInput(EndBlocks.THALLASIUM.ingot)
+                        .setSecondaryInput(EndTags.ENDER_PEARL_DUSTS)
                         .setOutputCount(1)
                         .setExperience(2.5F)
                         .setSmeltTime(450)

@@ -1,0 +1,9 @@
+{
+  "values": [
+    "betterend:ender_dust",
+    {
+      "id": "#c:ender_pearl_dusts",
+      "required": false
+    }
+  ]
+}

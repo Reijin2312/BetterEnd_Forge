@@ -1,9 +1,6 @@
 {
   "itemGroup.betterend.end_items": "จุดจบที่ดีกว่า: ไอเท่ม",
   "itemGroup.betterend.end_blocks": "จุดจบที่ดีกว่า: บล็อก",
-  "item.betterend.guidebook": "The End for Dummies",
-  "book.betterend.landing": "คำแนะนำสั้น ๆ เกี่ยวกับการเอาชีวิตรอดในสภาวะสุดขั้วของ The End.",
-  "book.betterend.subtitle": "เอาชีวิตรอด ใน The End",
   "category.rei.damage.amount&dmg": "ดาเมจ เครื่องมือ: %s",
   "category.rei.infusion.time&val": "เวลา: %s",
   "biome.betterend.foggy_mushroomland": "ป่าต้นเห็ด ดินแดนกบ",

@@ -154,7 +154,6 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api-deprecated:${project.fabric_version}"
     testmodImplementation sourceSets.main.output
 
-    modApi "vazkii.patchouli:Patchouli:${project.patchouli_version}"
     println "Using local BCLib: ${local_bclib}"
     if (local_bclib) {
         implementation(project(path: ":BCLib", configuration: 'dev'))
@@ -369,7 +368,6 @@ modrinth {
         optional.project "emi"
         optional.project "rei"
         optional.project "trinkets"
-        optional.project "patchouli"
     }
     debugMode = false
 }
@@ -408,7 +406,6 @@ curseforge {
             requiredDependency 'bclib-forge'
             optionalDependency 'emi'
             optionalDependency 'roughly-enough-items'
-            optionalDependency 'patchouli'
             optionalDependency 'trinkets'
         }
         mainArtifact(remapJar) {
