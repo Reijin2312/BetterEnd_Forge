@@ -10,9 +10,12 @@ import net.minecraft.tags.TagKey;
 import net.minecraftforge.fml.ModList;
 import org.betterx.betterend.blocks.HydrothermalVentBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.betterx.betterend.config.FarmersDelightConfig;
 import org.betterx.betterend.registry.EndItems;
 import org.betterx.betterend.registry.EndEntities;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.InteractionHand;
@@ -45,11 +48,31 @@ public final class BetterEndGameTests {
     private BetterEndGameTests() {}
 
     @GameTest(template = TEMPLATE)
+    public static void lacugroveBlocksCanBePicked(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var player = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "end_pick_block_test"));
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        for (String name : new String[]{"lacugrove_log", "lacugrove_bark"}) {
+            var id = new ResourceLocation("betterend", name);
+            var block = BuiltInRegistries.BLOCK.get(id);
+            var item = BuiltInRegistries.ITEM.get(id);
+            helper.assertTrue(item instanceof BlockItem blockItem && blockItem.getBlock() == block,
+                    name + " must have an item registered for its block");
+            level.setBlockAndUpdate(pos, block.defaultBlockState());
+            var state = level.getBlockState(pos);
+            helper.assertTrue(block.getCloneItemStack(state, hit, level, pos, player).is(item),
+                    name + " must yield its own item when picked");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE)
     public static void farmersDelightCabinetsAndKnivesLoadInGame(GameTestHelper helper) {
         var level = helper.getLevel();
         var cabinetId = ResourceLocation.tryParse("betterend:dragon_tree_cabinet");
         var knifeId = ResourceLocation.tryParse("betterend:thallasium_knife");
-        boolean installed = ModList.get().isLoaded("farmersdelight");
+        boolean installed = (FarmersDelightConfig.isEnabled() && ModList.get().isLoaded("farmersdelight"));
         var cabinet = BuiltInRegistries.BLOCK.getOptional(cabinetId);
         var knife = BuiltInRegistries.ITEM.getOptional(knifeId);
         helper.assertTrue(cabinet.isPresent() == installed && knife.isPresent() == installed,
@@ -353,7 +376,7 @@ public final class BetterEndGameTests {
         var recipeIds = recipes.listMatchingResources(server.getResourceManager()).keySet().stream()
                 .filter(id -> id.getNamespace().equals("betterend"))
                 .map(recipes::fileToId)
-                .filter(id -> ModList.get().isLoaded("farmersdelight") || !id.getPath().startsWith("compat/farmersdelight/"))
+                .filter(id -> (FarmersDelightConfig.isEnabled() && ModList.get().isLoaded("farmersdelight")) || !id.getPath().startsWith("compat/farmersdelight/"))
                 .filter(id -> ModList.get().isLoaded("vanillabackport") || !id.getPath().startsWith("compat/vanillabackport/"))
                 .filter(WoodenContent::generatedRecipeEnabled)
                 .filter(id -> ModList.get().isLoaded("woodworks") || !id.getPath().startsWith("compat/woodworks/"))
@@ -363,7 +386,7 @@ public final class BetterEndGameTests {
         var lootIds = lootTables.listMatchingResources(server.getResourceManager()).keySet().stream()
                 .filter(id -> id.getNamespace().equals("betterend"))
                 .map(lootTables::fileToId)
-                .filter(id -> ModList.get().isLoaded("farmersdelight") || !id.getPath().endsWith("_cabinet"))
+                .filter(id -> (FarmersDelightConfig.isEnabled() && ModList.get().isLoaded("farmersdelight")) || !id.getPath().endsWith("_cabinet"))
                 .sorted()
                 .toList();
         if (recipeIds.isEmpty() || lootIds.isEmpty()) {

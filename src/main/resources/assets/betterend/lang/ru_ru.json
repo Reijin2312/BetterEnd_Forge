@@ -1,9 +1,6 @@
 {
   "itemGroup.betterend.end_items": "Better End: Предметы",
   "itemGroup.betterend.end_blocks": "Better End: Блоки",
-  "item.betterend.guidebook": "Край для чайников",
-  "book.betterend.landing": "Краткое руководство по выживанию в экстремальных условиях Края.",
-  "book.betterend.subtitle": "Выживание в Краю",
   "category.rei.damage.amount&dmg": "Износ инструмента: %s",
   "category.rei.infusion.time&val": "Время: %s",
   "biome.betterend.foggy_mushroomland": "Туманное гриболесье",

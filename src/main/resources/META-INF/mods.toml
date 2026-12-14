@@ -48,13 +48,6 @@ ordering="NONE"
 side="CLIENT"
 
 [[dependencies.${mod_id}]]
-modId="patchouli"
-mandatory=false
-versionRange="[${patchouli_version},)"
-ordering="NONE"
-side="CLIENT"
-
-[[dependencies.${mod_id}]]
 modId="elytraslot"
 mandatory=false
 versionRange="[1.0,)"

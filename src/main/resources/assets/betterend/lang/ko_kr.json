@@ -2,9 +2,6 @@
 	"itemGroup.betterend.end_items": "더 좋은 엔드: 아이템",
 	"itemGroup.betterend.end_blocks": "더 좋은 엔드: 블록",
 	
-	"item.betterend.guidebook": "엔드 무작정 따라하기",
-	"book.betterend.landing": "엔드의 극한 환경에서 살아남기 위한 짤막한 가이드",
-	"book.betterend.subtitle": "엔드에서 살아남기",
 	
 	"category.rei.damage.amount&dmg": "도구 손상: %s",
 	"category.rei.infusion.time&val": "주입 시간: %s",

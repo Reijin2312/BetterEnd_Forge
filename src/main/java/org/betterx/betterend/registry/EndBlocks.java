@@ -1,5 +1,6 @@
 package org.betterx.betterend.registry;
 
+import org.betterx.betterend.config.FarmersDelightConfig;
 import org.betterx.betterend.integration.FarmersDelightCompat;
 import org.betterx.bclib.api.v3.tag.BCLBlockTags;
 import org.betterx.bclib.blocks.*;
@@ -823,7 +824,7 @@ public class EndBlocks {
     }
 
     static {
-        if (net.minecraftforge.fml.ModList.get().isLoaded("farmersdelight")) {
+        if (FarmersDelightConfig.isEnabled() && net.minecraftforge.fml.ModList.get().isLoaded("farmersdelight")) {
             FarmersDelightCompat.registerCabinets();
         }
     }
