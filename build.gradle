@@ -207,14 +207,12 @@ dependencies {
 
     compileOnly "com.google.code.findbugs:jsr305:3.0.2"
 
-    compileOnly fg.deobf("vazkii.patchouli:Patchouli:${project.patchouli_version}")
 
     compileOnly "dev.emi:emi-forge:${emi_version}:api"
 
     compileOnly fg.deobf("mezz.jei:jei-1.20.1-forge:${project.jei_version}")
     runtimeOnly fg.deobf("mezz.jei:jei-1.20.1-forge:${project.jei_version}")
     if (!jeiRegressionServer.isPresent()) {
-        runtimeOnly fg.deobf("vazkii.patchouli:Patchouli:${project.patchouli_version}")
         runtimeOnly fg.deobf("maven.modrinth:jade:11.13.2+forge")
         runtimeOnly fg.deobf("maven.modrinth:kiwi:11.9.2+forge")
         runtimeOnly fg.deobf("maven.modrinth:curios:5.14.1+1.20.1")
@@ -235,7 +233,6 @@ processResources {
     inputs.property "minecraft_version", project.minecraft_version
     inputs.property "forge_minimum_version", project.forge_minimum_version
     inputs.property "bclib_version", project.bclib_version
-    inputs.property "patchouli_version", project.patchouli_version
 
     filesMatching("META-INF/mods.toml") {
         expand(
@@ -244,8 +241,7 @@ processResources {
                 "version": project.mod_version,
                 "minecraft_version": project.minecraft_version,
                 "forge_minimum_version": project.forge_minimum_version,
-                "bclib_version": project.bclib_version,
-                "patchouli_version": project.patchouli_version
+                "bclib_version": project.bclib_version
         )
     }
 }
@@ -400,7 +396,6 @@ if (enablePublishing) {
         dependencies {
             required.project "bclib-forge"
             optional.project "emi"
-            optional.project "patchouli"
         }
         debugMode = false
     }
@@ -437,7 +432,6 @@ if (enablePublishing) {
             relations {
                 requiredDependency 'bclib-forge'
                 optionalDependency 'emi'
-                optionalDependency 'patchouli'
             }
             mainArtifact(jar) {
                 displayName = "$project.modrinth_id-$project.version $latestVersion"

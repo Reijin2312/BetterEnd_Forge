@@ -1,5 +1,6 @@
 package org.betterx.betterend.registry;
 
+import org.betterx.betterend.config.FarmersDelightConfig;
 import org.betterx.betterend.integration.FarmersDelightCompat;
 import org.betterx.betterend.integration.VanillaBackportSpears;
 import net.minecraftforge.fml.ModList;
@@ -377,7 +378,7 @@ public class EndItems {
     }
 
     static {
-        if (net.minecraftforge.fml.ModList.get().isLoaded("farmersdelight")) {
+        if (FarmersDelightConfig.isEnabled() && net.minecraftforge.fml.ModList.get().isLoaded("farmersdelight")) {
             FarmersDelightCompat.registerKnives();
         }
     }

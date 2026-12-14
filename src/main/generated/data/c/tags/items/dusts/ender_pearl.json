@@ -1,0 +1,9 @@
+{
+  "values": [
+    "betterend:ender_dust",
+    {
+      "id": "#forge:dusts/ender_pearl",
+      "required": false
+    }
+  ]
+}

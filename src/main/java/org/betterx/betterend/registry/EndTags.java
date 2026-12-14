@@ -26,9 +26,12 @@ public class EndTags {
     // https://fabricmc.net/wiki/tutorial:tags
 
     // Block Tags
+    public static final TagKey<Block> PORTALS = TagManager.BLOCKS.makeTag("minecraft", "portals");
     public static final TagKey<Block> PEDESTALS = TagManager.BLOCKS.makeTag(BetterEnd.MOD_ID, "pedestal");
 
     // Item Tags
+    public static final TagKey<Item> ENDER_PEARL_DUSTS = TagManager.ITEMS.makeCommonTag("dusts/ender_pearl");
+    private static final TagKey<Item> LEGACY_ENDER_PEARL_DUSTS = TagManager.ITEMS.makeTag("forge", "dusts/ender_pearl");
     public static final TagKey<Item> ALLOYING_IRON = TagManager.ITEMS.makeTag(BetterEnd.MOD_ID, "alloying_iron");
     public static final TagKey<Item> ALLOYING_GOLD = TagManager.ITEMS.makeTag(BetterEnd.MOD_ID, "alloying_gold");
     public static final TagKey<Item> ALLOYING_COPPER = TagManager.ITEMS.makeTag(BetterEnd.MOD_ID, "alloying_copper");
@@ -51,6 +54,10 @@ public class EndTags {
     );
 
     public static void register() {
+        TagManager.BLOCKS.add(PORTALS, EndBlocks.END_PORTAL_BLOCK);
+        TagManager.ITEMS.add(ENDER_PEARL_DUSTS, EndItems.ENDER_DUST);
+        TagManager.ITEMS.add(LEGACY_ENDER_PEARL_DUSTS, EndItems.ENDER_DUST);
+        TagManager.ITEMS.addOptionalOtherTags(ENDER_PEARL_DUSTS, LEGACY_ENDER_PEARL_DUSTS);
         TagManager.BLOCKS.addOptionalOtherTags(BlockTags.MINEABLE_WITH_AXE,
                 TagManager.BLOCKS.makeTag(BetterEnd.MOD_ID, "farmers_delight_cabinets"));
         addEndGround(EndBlocks.THALLASIUM.ore);
