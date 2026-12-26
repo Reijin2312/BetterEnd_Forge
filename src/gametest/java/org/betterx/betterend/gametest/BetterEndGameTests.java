@@ -415,4 +415,14 @@ public final class BetterEndGameTests {
         helper.assertTrue(powder.isEmpty(), "Bone meal must grow at least one Charnia and be consumed");
         helper.succeed();
     }
+
+    @GameTest(template = TEMPLATE)
+    public static void biomeConfigKeepsDisabledBiomes(GameTestHelper helper) {
+        try {
+            org.betterx.betterend.config.BiomeConfigMigrationTest.run();
+        } catch (java.io.IOException exception) {
+            throw new java.io.UncheckedIOException(exception);
+        }
+        helper.succeed();
+    }
 }
