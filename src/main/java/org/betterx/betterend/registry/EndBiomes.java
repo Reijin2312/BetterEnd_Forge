@@ -112,6 +112,8 @@ public class EndBiomes {
 
     private static void registerBiomeToggle(ResourceKey<Biome> biomeKey) {
         Configs.BIOME_CONFIG.getBoolean(biomeKey.location(), "enabled", true);
+        Configs.BIOME_CONFIG.getFloat(biomeKey.location(), "frequency", 1.0f);
+        Configs.BIOME_CONFIG.getFloat(biomeKey.location(), "size", 1.0f);
     }
 
     private static synchronized void onWorldLoad(ServerLevel level, long seed, Registry<Biome> registry) {
