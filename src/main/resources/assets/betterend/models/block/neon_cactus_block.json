@@ -1,0 +1,7 @@
+{
+  "parent": "betterend:block/pillar_noshade",
+  "textures": {
+    "end": "betterend:block/neon_cactus_block_top",
+    "side": "betterend:block/neon_cactus_block_side"
+  }
+}

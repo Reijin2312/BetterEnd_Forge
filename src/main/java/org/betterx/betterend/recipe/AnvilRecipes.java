@@ -17,13 +17,13 @@ public class AnvilRecipes {
         BCLRecipeBuilder.anvil(BetterEnd.makeID("ender_pearl_to_dust"), EndItems.ENDER_DUST)
                         .setPrimaryInputAndUnlock(Items.ENDER_PEARL)
                         .setAnvilLevel(ironToolLevel)
-                        .setToolLevel(ironToolLevel)
+                        .setToolLevel(Tiers.STONE.getLevel())
                         .setDamage(5)
                         .build();
         BCLRecipeBuilder.anvil(BetterEnd.makeID("ender_shard_to_dust"), EndItems.ENDER_DUST)
                         .setPrimaryInputAndUnlock(EndItems.ENDER_SHARD)
                         .setAnvilLevel(ironToolLevel)
-                        .setToolLevel(ironToolLevel)
+                        .setToolLevel(Tiers.STONE.getLevel())
                         .setDamage(3)
                         .build();
 

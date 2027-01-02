@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "betterend:crystalite_sword",
+    "betterend:end_stone_sword",
     "betterend:aeternium_sword",
     "betterend:terminite_sword",
     "betterend:thallasium_sword"
