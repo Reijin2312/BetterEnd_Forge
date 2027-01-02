@@ -1,0 +1,33 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
+      "recipe": {
+        "type": "minecraft:crafting_shaped",
+        "category": "equipment",
+        "key": {
+          "E": {
+            "item": "minecraft:end_stone"
+          },
+          "S": {
+            "item": "minecraft:stick"
+          }
+        },
+        "pattern": [
+          "  E",
+          " S ",
+          "S  "
+        ],
+        "result": {
+          "item": "betterend:end_stone_spear"
+        }
+      }
+    }
+  ]
+}

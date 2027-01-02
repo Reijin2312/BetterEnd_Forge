@@ -1,0 +1,24 @@
+{
+  "type": "betterend:infusion",
+  "catalysts": {
+    "east": {
+      "item": "betterend:crystal_shards"
+    },
+    "north": {
+      "item": "betterend:amber_gem"
+    },
+    "west": {
+      "item": "betterend:crystal_shards"
+    },
+    "south": {
+      "item": "minecraft:stick"
+    }
+  },
+  "input": {
+    "item": "betterend:terminite_axe_head"
+  },
+  "result": {
+    "item": "betterend:crystalite_axe"
+  },
+  "time": 150
+}

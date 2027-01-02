@@ -1,0 +1,37 @@
+{
+  "type": "forge:conditional",
+  "recipes": [
+    {
+      "conditions": [
+        {
+          "type": "forge:mod_loaded",
+          "modid": "vanillabackport"
+        }
+      ],
+      "recipe": {
+        "type": "betterend:infusion",
+        "catalysts": {
+          "east": {
+            "item": "betterend:crystal_shards"
+          },
+          "north": {
+            "item": "betterend:amber_gem"
+          },
+          "west": {
+            "item": "betterend:crystal_shards"
+          },
+          "south": {
+            "item": "minecraft:stick"
+          }
+        },
+        "input": {
+          "item": "betterend:terminite_spear"
+        },
+        "result": {
+          "item": "betterend:crystalite_spear"
+        },
+        "time": 150
+      }
+    }
+  ]
+}

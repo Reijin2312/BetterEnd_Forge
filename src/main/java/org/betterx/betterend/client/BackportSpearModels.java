@@ -17,7 +17,7 @@ import java.util.Set;
 
 @Mod.EventBusSubscriber(modid = "betterend", bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class BackportSpearModels {
-    private static final Set<String> SPEARS = Set.of("thallasium_spear", "terminite_spear", "aeternium_spear");
+    private static final Set<String> SPEARS = Set.of("thallasium_spear", "terminite_spear", "aeternium_spear", "crystalite_spear", "end_stone_spear");
 
     private BackportSpearModels() {
     }
